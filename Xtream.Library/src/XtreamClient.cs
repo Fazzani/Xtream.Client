@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
+using Xtream.Client.XtreamConnectionInfo;
 
 namespace Xtream.Client
 {
@@ -12,13 +13,31 @@ namespace Xtream.Client
         private const string DefaultRegexXtreamUrl = @"^(?<host>(?:https?://(?:.*)(:(?:\d{2,5}))?))/get\.php\?username=(?<username>.*)&password=(?<password>\w*)";
 
         /// <summary>
+        /// Gets the <see cref="ConnectionInfo"/> created from the connection factory.
+        /// </summary>
+        /// <remarks>
+        /// Available only when the client is created with an <see cref="IXtConnectionFactory"/>; otherwise <c>null</c>.
+        /// </remarks>
+        public ConnectionInfo Connection { get; }
+
+        /// <summary>
         /// Using default json reader
         /// </summary>
-        /// <param name="connectionFactory"></param>
         /// <param name="httpClientFactory"></param>
         public XtreamClient(IHttpClientFactory httpClientFactory)
         {
             _xtreamReader = new XtreamJsonReader(httpClientFactory);
+        }
+
+        /// <summary>
+        /// Using default json reader and the provided connection factory.
+        /// </summary>
+        /// <param name="httpClientFactory">The HTTP client factory used to create HttpClient instances.</param>
+        /// <param name="connectionFactory">The connection factory used to create the <see cref="ConnectionInfo"/>.</param>
+        public XtreamClient(IHttpClientFactory httpClientFactory, IXtConnectionFactory connectionFactory)
+        {
+            _xtreamReader = new XtreamJsonReader(httpClientFactory);
+            Connection = connectionFactory.Create();
         }
 
         public XtreamClient(IXtreamReader xtreamReader)
